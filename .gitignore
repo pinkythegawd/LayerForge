@@ -1,0 +1,22 @@
+# devkitARM build outputs
+build/
+LayerForge.elf
+LayerForge.map
+*.elf
+*.map
+*.lst
+
+# distributables (published as GitHub release assets, not tracked)
+LayerForge.3dsx
+LayerForge.cia
+dist/
+
+# editor / OS noise
+.vs/
+.vscode/
+.idea/
+Thumbs.db
+.DS_Store
+
+# misc local artifacts
+veryamacare.tmp
