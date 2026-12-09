@@ -115,6 +115,10 @@ export _3DSXFLAGS   +=  --smdh=$(CURDIR)/$(BUILD)/$(TARGET).smdh
 
 .PHONY: all clean 3dsx cia
 
+# The 3dsx and cia recursions share one BUILD directory (objects, .smdh, .elf),
+# so they must never run concurrently, even under `make -j`.
+.NOTPARALLEL:
+
 #---------------------------------------------------------------------------------
 all: 3dsx cia
 
