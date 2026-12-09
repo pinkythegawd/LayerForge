@@ -13,15 +13,23 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Install toolchain dependencies
+      - name: Install packaging tools
         run: |
           sudo dkp-pacman -Syyu --noconfirm
-          sudo dkp-pacman -S --needed --noconfirm \
-            3ds-citro2d \
-            3ds-citro3d \
-            makerom \
-            bannertool \
-            3dstools
+          # libctru, citro2d and citro3d ship with the 3ds-dev group in this
+          # image; makerom and bannertool are not packaged, so fetch their
+          # release builds into the tools bin directory.
+          curl -sSL -o /tmp/bannertool.zip https://github.com/Steveice10/bannertool/releases/download/1.2.0/bannertool.zip
+          unzip -j -o /tmp/bannertool.zip "linux-x86_64/bannertool" -d /opt/devkitpro/tools/bin
+          curl -sSL -o /tmp/makerom.zip https://github.com/3DSGuy/Project_CTR/releases/download/makerom-v0.18.4/makerom-v0.18.4-ubuntu_x86_64.zip
+          unzip -j -o /tmp/makerom.zip "makerom" -d /opt/devkitpro/tools/bin
+          chmod a+x /opt/devkitpro/tools/bin/bannertool /opt/devkitpro/tools/bin/makerom
+
+      - name: Verify host tools
+        run: |
+          for t in 3dsxtool smdhtool bin2s bannertool makerom; do
+            command -v "$t" >/dev/null 2>&1 && echo "ok: $t" || { echo "MISSING: $t"; exit 1; }
+          done
 
       - name: Build .3dsx + .cia
         run: |
