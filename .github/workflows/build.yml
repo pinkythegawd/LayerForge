@@ -1,0 +1,43 @@
+name: Build LayerForge
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    container: devkitpro/devkitarm:latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install toolchain dependencies
+        run: |
+          sudo dkp-pacman -Syyu --noconfirm
+          sudo dkp-pacman -S --needed --noconfirm \
+            3ds-citro2d \
+            3ds-citro3d \
+            makerom \
+            bannertool \
+            3dstools
+
+      - name: Build .3dsx + .cia
+        run: |
+          make all -j2
+          ls -l LayerForge.3dsx LayerForge.cia
+
+      - name: Prepare artifact bundle
+        run: |
+          mkdir -p dist/3ds/LayerForge
+          cp LayerForge.3dsx dist/3ds/LayerForge/
+          cp build/LayerForge.smdh dist/3ds/LayerForge/
+          cp LayerForge.cia dist/
+          cd dist && zip -r ../LayerForge-3ds.zip . && cd ..
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: LayerForge-3ds
+          path: LayerForge-3ds.zip
