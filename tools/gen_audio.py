@@ -1,7 +1,7 @@
 # LayerForge - banner audio generator
 # Copyright (c) 2024 MikePinku - MIT License
 #
-# Synthesizes meta/audio.wav: the ~3.2 second jingle Home Menu plays when the
+# Synthesizes meta/audio.wav: the ~2.9 second jingle Home Menu plays when the
 # cursor lands on the app banner. Chiptune-flavoured synth in A minor
 # (Am - F - C - G), square-wave arp + triangle bass + noise ticks, stereo
 # with a 12 ms Haas delay on the arp for width.
@@ -13,7 +13,10 @@ import struct
 import wave
 
 RATE = 44100
-EIGHTH = 0.20  # seconds per eighth note (150 BPM)
+# Home Menu hard limit: banner audio (BCWAV) must be 3 seconds or less, or
+# the banner fails to load (and can outright crash Home Menu with a prefetch
+# abort). 16 eighths at 0.16 s (187 BPM) + tail stays safely under that.
+EIGHTH = 0.16
 
 A4, C5, E5, A5 = 440.00, 523.25, 659.26, 880.00
 F5, G4, G5 = 698.46, 392.00, 783.99
@@ -27,7 +30,7 @@ ARP = [A4, C5, E5, A5,
        G4, B4, D5, G5]
 BASS = [A2, F2, C3, G2]  # one per quarter (2 eighths)
 
-total = EIGHTH * len(ARP) + 0.35  # + tail for the last note release
+total = EIGHTH * len(ARP) + 0.28  # + tail for the last note release
 n_total = int(total * RATE)
 L = [0.0] * n_total
 R = [0.0] * n_total
